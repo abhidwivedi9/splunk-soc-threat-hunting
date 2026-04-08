@@ -1,0 +1,2 @@
+index=botsv1
+| timechart count span=1h by sourcetype

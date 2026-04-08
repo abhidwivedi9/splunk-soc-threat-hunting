@@ -1,0 +1,8 @@
+index=botsv1 sourcetype=xmlwineventlog:microsoft-windows-sysmon/operational
+| rex field=_raw "<EventID>(?P<EventID>\d+)</EventID>"
+| rex field=_raw "Name='Image'>(?P<Image>[^<]+)<"
+| rex field=_raw "Name='ParentImage'>(?P<ParentImage>[^<]+)<"
+| rex field=_raw "Name='CommandLine'>(?P<CommandLine>[^<]+)<"
+| where EventID="1"
+| stats count by ParentImage, Image, CommandLine
+| sort -count | head 20

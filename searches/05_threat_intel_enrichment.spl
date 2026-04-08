@@ -1,0 +1,6 @@
+index=botsv1 sourcetype=fgt_traffic action=deny
+| stats count by srcip
+| rename srcip as ip
+| lookup threat_intel ip OUTPUT threat_type, confidence, country
+| where isnotnull(threat_type)
+| sort -count

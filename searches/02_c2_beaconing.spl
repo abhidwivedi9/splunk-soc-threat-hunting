@@ -1,0 +1,8 @@
+index=botsv1 sourcetype=xmlwineventlog:microsoft-windows-sysmon/operational
+| rex field=_raw "<EventID>(?P<EventID>\d+)</EventID>"
+| rex field=_raw "Name='DestinationIp'>(?P<DestIP>[^<]+)<"
+| rex field=_raw "Name='DestinationPort'>(?P<DestPort>[^<]+)<"
+| rex field=_raw "Name='Image'>(?P<Image>[^<]+)<"
+| where EventID="3"
+| stats count by Image, DestIP, DestPort
+| sort -count | head 20

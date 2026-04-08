@@ -1,0 +1,9 @@
+index=botsv1 sourcetype=wineventlog:security
+| transaction host maxspan=10m maxpause=2m
+| eval duration_min=round(duration/60,2)
+| eval session_type=case(
+    eventcount>50,"high_activity",
+    eventcount>10,"medium_activity",
+    true(),"low_activity")
+| stats count avg(duration_min) as avg_duration by session_type
+| sort -avg_duration

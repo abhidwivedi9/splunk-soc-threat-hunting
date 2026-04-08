@@ -1,0 +1,4 @@
+index=botsv1 sourcetype=fgt_traffic action=deny
+| stats dc(dstport) as unique_ports count by srcip
+| where unique_ports > 10
+| sort -unique_ports

@@ -1,0 +1,105 @@
+<dashboard version="1.1">
+  <label>SOC Threat Hunting Dashboard - Wayne Corp</label>
+  <description>BOTS v1 attack simulation - threat hunting dashboard</description>
+  <row>
+    <panel>
+      <single>
+        <title>Total Events</title>
+        <search>
+          <query>index=botsv1 | stats count</query>
+          <earliest>0</earliest>
+          <latest>now</latest>
+        </search>
+        <option name="colorMode">block</option>
+        <option name="useColors">1</option>
+      </single>
+    </panel>
+    <panel>
+      <single>
+        <title>Suricata IDS Alerts</title>
+        <search>
+          <query>index=botsv1 sourcetype=suricata | stats count</query>
+          <earliest>0</earliest>
+          <latest>now</latest>
+        </search>
+        <option name="colorMode">block</option>
+        <option name="useColors">1</option>
+      </single>
+    </panel>
+    <panel>
+      <single>
+        <title>Firewall Deny Events</title>
+        <search>
+          <query>index=botsv1 sourcetype=fgt_traffic action=deny | stats count</query>
+          <earliest>0</earliest>
+          <latest>now</latest>
+        </search>
+        <option name="colorMode">block</option>
+        <option name="useColors">1</option>
+      </single>
+    </panel>
+    <panel>
+      <single>
+        <title>Sysmon Events</title>
+        <search>
+          <query>index=botsv1 sourcetype=xmlwineventlog:microsoft-windows-sysmon/operational | stats count</query>
+          <earliest>0</earliest>
+          <latest>now</latest>
+        </search>
+        <option name="colorMode">block</option>
+        <option name="useColors">1</option>
+      </single>
+    </panel>
+  </row>
+  <row>
+    <panel>
+      <chart>
+        <title>Attack Timeline - Events per Hour</title>
+        <search>
+          <query>index=botsv1 | timechart count span=1h by sourcetype</query>
+          <earliest>0</earliest>
+          <latest>now</latest>
+        </search>
+        <option name="charting.chart">area</option>
+        <option name="charting.chart.stackMode">stacked</option>
+        <option name="charting.legend.placement">bottom</option>
+      </chart>
+    </panel>
+  </row>
+  <row>
+    <panel>
+      <chart>
+        <title>Top Suricata Alert Signatures</title>
+        <search>
+          <query>index=botsv1 sourcetype=suricata | spath input=_raw | stats count by alert.signature | sort -count | head 10</query>
+          <earliest>0</earliest>
+          <latest>now</latest>
+        </search>
+        <option name="charting.chart">bar</option>
+      </chart>
+    </panel>
+    <panel>
+      <chart>
+        <title>Firewall - Top Blocked Source IPs</title>
+        <search>
+          <query>index=botsv1 sourcetype=fgt_traffic action=deny | stats count by srcip | sort -count | head 10</query>
+          <earliest>0</earliest>
+          <latest>now</latest>
+        </search>
+        <option name="charting.chart">bar</option>
+      </chart>
+    </panel>
+  </row>
+  <row>
+    <panel>
+      <table>
+        <title>Malicious Process Chain - Web Shell Activity</title>
+        <search>
+          <query>index=botsv1 sourcetype=xmlwineventlog:microsoft-windows-sysmon/operational | rex field=_raw "Name='Image'>(?P&lt;Image&gt;[^&lt;]+)&lt;" | rex field=_raw "Name='ParentImage'>(?P&lt;ParentImage&gt;[^&lt;]+)&lt;" | rex field=_raw "Name='CommandLine'>(?P&lt;CommandLine&gt;[^&lt;]+)&lt;" | rex field=_raw "&lt;EventID&gt;(?P&lt;EventID&gt;\d+)&lt;/EventID&gt;" | where EventID="1" | stats count by ParentImage, Image, CommandLine | sort -count | head 20</query>
+          <earliest>0</earliest>
+          <latest>now</latest>
+        </search>
+      </table>
+    </panel>
+  </row>
+</dashboard>

@@ -1,0 +1,5 @@
+ip,threat_type,confidence,country
+40.80.148.42,Web Attacker,High,Unknown
+89.163.242.39,Port Scanner,High,Germany
+192.168.69.104,Internal Scanner,Medium,Internal
+192.168.69.103,Internal Scanner,Medium,Internal

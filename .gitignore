@@ -1,0 +1,5 @@
+*.tgz
+*.deb
+*.log
+botsv1*
+splunk-*

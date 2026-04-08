@@ -1,0 +1,8 @@
+index=botsv1 sourcetype=suricata
+| rex field=_raw "\"severity\":(?P<severity>\d+)"
+| rex field=_raw "\"signature\":\"(?P<signature>[^\"]+)\""
+| rex field=_raw "\"src_ip\":\"(?P<src_ip>[^\"]+)\""
+| where severity=1
+| stats count by signature, src_ip
+| where count > 5
+| sort -count
